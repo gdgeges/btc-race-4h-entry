@@ -78,11 +78,14 @@ let stoppedUntilSeq = -1;
 /** Orders sent so far. */
 let sentTrades = 0;
 
+/** Bars in the crash-gate lookback window fiveBarReturnBps measures. */
+const CRASH_WINDOW_BARS = 5;
+
 /** The 5-bar return ending at the latest close, in bps, or 0 without one. */
 function fiveBarReturnBps(): number {
   const n = closes.length;
-  if (n <= 5) return 0;
-  return (closes[n - 1] / closes[n - 6] - 1) * 10000;
+  if (n <= CRASH_WINDOW_BARS) return 0;
+  return (closes[n - 1] / closes[n - 1 - CRASH_WINDOW_BARS] - 1) * 10000;
 }
 
 await runBars({
